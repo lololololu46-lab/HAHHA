@@ -1,0 +1,9 @@
+# Experimental LSPosed hook configuration (/data/local/tmp/bloodstrike_hook.conf).
+#
+# The hook modifies system_server display projection. Its method signature has
+# been reviewed for Android 14-16 but NOT verified on Android 17 Samsung
+# firmware. KEEP enabled=0 UNTIL YOU HAVE READ docs/LIMITATIONS.md.
+#
+# Full-panel stretch of every display (the hook has no per-game targeting):
+enabled=0
+verbose=1

@@ -1,0 +1,14 @@
+# Blood Strike Display Profiles - watcher configuration.
+# Copy to /data/local/tmp/bloodstrike_watch.conf as root, then reboot or
+# restart the watcher. The watcher only changes the display when BOTH lines
+# below are active.
+#
+# Blood Strike Global (the only supported game):
+com.netease.newspike=1080x2340x300
+#
+# Master switch. Remove or set to 0 to make the watcher log-only.
+enabled=1
+#
+# Format: WIDTHxHEIGHTxDENSITY. These values are UNVERIFIED starting points
+# copied from the project spec - test manually and adjust before relying on
+# automatic switching.

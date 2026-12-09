@@ -1,0 +1,6 @@
+id=bloodstrike_profiles
+name=Blood Strike Display Profiles
+version=v3.0
+versionCode=30
+author=lololololu46-lab
+description=Display-profile watcher for Blood Strike Global (com.netease.newspike) only. Saves the original display settings once and restores them exactly when the game exits, on reboot, on module disable or on uninstall. Companion app: Blood Strike Profiles. The experimental LSPosed hook is separate and stays disabled by default.

@@ -23,14 +23,50 @@ jobs:
         with:
           gradle-version: 8.7
 
+      - name: Unit tests
+        run: gradle test --stacktrace
+
       - name: Build
         run: gradle assembleDebug assembleRelease --stacktrace
+
+      - name: Script syntax check
+        run: |
+          for s in kernelsu-module/service.sh kernelsu-module/customize.sh \
+                   kernelsu-module/uninstall.sh kernelsu-module/scripts/game-watcher.sh; do
+            sh -n "$s"
+          done
+          echo "all scripts pass sh -n"
+
+      - name: Package KernelSU module
+        run: |
+          cd kernelsu-module
+          zip -r ../bloodstrike-profiles-kernelsu-module.zip . -x '.*'
+          cd ..
+          unzip -l bloodstrike-profiles-kernelsu-module.zip
+
+      - name: Package source
+        run: |
+          zip -r bloodstrike-profiles-source.zip . -x '.git/*' 'app/build/*' '.github/*'
 
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: pubg-copycat-apks
+          name: bloodstrike-profiles-apks
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Upload KernelSU module ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: bloodstrike-profiles-kernelsu-module
+          path: bloodstrike-profiles-kernelsu-module.zip
+          if-no-files-found: error
+
+      - name: Upload source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: bloodstrike-profiles-source
+          path: bloodstrike-profiles-source.zip
           if-no-files-found: error

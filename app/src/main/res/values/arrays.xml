@@ -2,7 +2,6 @@
 <resources>
     <string-array name="xposed_scope">
         <item>android</item>
-        <item>com.tencent.ig</item>
         <item>com.netease.newspike</item>
     </string-array>
 </resources>
