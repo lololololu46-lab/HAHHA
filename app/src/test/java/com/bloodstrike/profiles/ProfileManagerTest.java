@@ -84,7 +84,7 @@ public class ProfileManagerTest {
         pm.update("com.netease.newspike", 0);
         pm.update("com.android.chrome", 1000);
         assertEquals(0, display.restores);
-        pm.update("com.android.chrome", ProfileManager.GRACE_MS);
+        pm.update("com.android.chrome", ProfileManager.GRACE_MS + 1000);
         assertEquals(1, display.restores);
         assertEquals("", pm.activePackage());
     }

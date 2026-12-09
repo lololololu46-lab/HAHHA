@@ -40,7 +40,11 @@ public class ProfileManager {
     public synchronized void update(String foreground, long now) {
         String fg = foreground == null ? "" : foreground;
         GameConfig.Profile profile = find(fg);
-        boolean recognized = profile != null && profile.enabled;
+        if (profile != null && !profile.enabled) {
+            // A disabled profile must behave exactly like a non-game package.
+            profile = null;
+        }
+        boolean recognized = profile != null;
 
         if (recognized && safeMode.getAsBoolean()) {
             if (!safeWarned) {
