@@ -1,0 +1,10 @@
+# PUBG Copycat - per-game stretch targets for the watcher script.
+# One game per line: package=WIDTHxHEIGHTxDENSITY
+# Lines starting with # are ignored. Edits apply live (no reboot needed).
+# Find a game's package name with:
+#   adb shell pm list packages | grep -i <part of the game name>
+#
+# PUBG Mobile Global:
+com.tencent.ig=1080x1440x432
+# Blood Strike (verify the package name for your region/version first):
+# com.netease.dhmp=1440x1080x420

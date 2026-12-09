@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PUBG Copycat</string>
+    <string name="xposed_description">Full-panel display stretch (system_server hook). Copycat of Carlo3271/Pubgm-Project-, improved with config-file control and multi-game watcher.</string>
+</resources>
