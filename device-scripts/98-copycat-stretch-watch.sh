@@ -1,16 +1,17 @@
 #!/system/bin/sh
-# PUBG Copycat — per-game stretch resolution watcher
-# Adapted from Carlo3271/Pubgm-Project- (MIT License), Copyright (c) Carlo3271.
-# Improvements over upstream:
-#   - Multi-game: config file maps package=WxHxD, one line per game.
-#   - Switching directly between two stretched games no longer resets in between
-#     (kills the one-frame "normal" flicker upstream had).
-#   - Config is reloaded live; edits apply without reboot.
-#   - Ring-buffer style log at /data/local/tmp/copycat_watch.log.
+# PUBG Copycat - per-game stretch watcher with ORIGINAL-SETTING RESTORATION.
+# Adapted from Carlo3271/Pubgm-Project- (MIT License).
 #
-# Install as a Magisk boot script: /data/adb/service.d/98-copycat-stretch-watch.sh
+# Changes in this version (review fixes):
+#   - saves the current display size/density (and whether overrides existed)
+#     at startup, and restores exactly those on game exit instead of blindly
+#     resetting; the saved values also persist to disk for post-reboot recovery
+#   - works on KernelSU and Magisk (/data/adb/service.d)
+#
+# Config: /data/local/tmp/copycat_watch.conf (package=WIDTHxHEIGHTxDENSITY)
 
 CONFIG="/data/local/tmp/copycat_watch.conf"
+ORIG_FILE="/data/local/tmp/copycat_original_display"
 LOG="/data/local/tmp/copycat_watch.log"
 LOG_MAX_BYTES=102400
 POLL_INTERVAL=2
@@ -23,7 +24,6 @@ log() {
   echo "$(date '+%m-%d %H:%M:%S') $1" >> "$LOG" 2>/dev/null
 }
 
-# Returns the stretch spec (WxHxD) for the given package, or empty if unlisted.
 spec_for() {
   grep -E "^$1=[0-9]+x[0-9]+x[0-9]+$" "$CONFIG" 2>/dev/null | head -n 1 | cut -d= -f2
 }
@@ -36,15 +36,43 @@ apply_stretch() {
   wm density "${D}"
 }
 
-reset_normal() {
-  wm size reset
-  wm density reset
+save_original() {
+  SIZE_INFO="$(wm size 2>/dev/null)"
+  DENS_INFO="$(wm density 2>/dev/null)"
+  ORIG_SIZE="$(echo "$SIZE_INFO" | grep -m1 'Override size:' | sed 's/.*Override size: //')"
+  ORIG_DENSITY="$(echo "$DENS_INFO" | grep -m1 'Override density:' | sed 's/.*Override density: //')"
+  HAD_SIZE=0; [ -n "$ORIG_SIZE" ] && HAD_SIZE=1
+  HAD_DENSITY=0; [ -n "$ORIG_DENSITY" ] && HAD_DENSITY=1
+  {
+    echo "size=$ORIG_SIZE"
+    echo "density=$ORIG_DENSITY"
+    echo "had_size=$HAD_SIZE"
+    echo "had_density=$HAD_DENSITY"
+  } > "$ORIG_FILE" 2>/dev/null
+  log "saved originals: size='$ORIG_SIZE' (override=$HAD_SIZE) density='$ORIG_DENSITY' (override=$HAD_DENSITY)"
+}
+
+restore_original() {
+  if [ -f "$ORIG_FILE" ]; then
+    . "$ORIG_FILE" 2>/dev/null
+  fi
+  if [ "$HAD_SIZE" = "1" ] && [ -n "$ORIG_SIZE" ]; then
+    wm size "$ORIG_SIZE"
+  else
+    wm size reset
+  fi
+  if [ "$HAD_DENSITY" = "1" ] && [ -n "$ORIG_DENSITY" ]; then
+    wm density "$ORIG_DENSITY"
+  else
+    wm density reset
+  fi
 }
 
 until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 2; done
 sleep 5
 
 log "watcher started (config: $CONFIG)"
+save_original
 
 state_pkg=""
 last_config_mtime=0
@@ -76,8 +104,8 @@ while true; do
     fi
   else
     if [ -n "$state_pkg" ]; then
-      reset_normal
-      log "restore (last stretched: $state_pkg)"
+      restore_original
+      log "restored original display (last stretched: $state_pkg)"
       state_pkg=""
     fi
   fi

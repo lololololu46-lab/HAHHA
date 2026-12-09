@@ -1,0 +1,6 @@
+id=pubg_copycat
+name=PUBG Copycat Watcher
+version=v2.1
+versionCode=21
+author=lololololu46-lab
+description=Per-game stretch watcher for PUBG Mobile Global and Blood Strike Global. Saves the original display settings at boot and restores them when a game exits. Companion for the PUBG Copycat LSPosed module (hook is fail-safe OFF until enabled via /data/local/tmp/copycat.conf).

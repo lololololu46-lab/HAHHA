@@ -4,7 +4,12 @@
 # Find a game's package name with:
 #   adb shell pm list packages | grep -i <part of the game name>
 #
+# These initial values are copied from the original PUBG profile and are
+# NOT verified for the S26 Ultra - test manually before relying on them.
+# (1080x2340 matches the S26's supported modes; 1080x1440 is the legacy
+# value kept as instructed. Pick one, test, then tune.)
+#
 # PUBG Mobile Global:
 com.tencent.ig=1080x1440x432
-# Blood Strike (verify the package name for your region/version first):
-# com.netease.dhmp=1440x1080x420
+# Blood Strike Global (package confirmed installed):
+com.netease.newspike=1080x1440x432

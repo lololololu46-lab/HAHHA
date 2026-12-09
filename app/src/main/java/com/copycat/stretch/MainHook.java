@@ -31,8 +31,10 @@ public class MainHook implements IXposedHookLoadPackage {
     private static final String CONFIG_PATH = "/data/local/tmp/copycat.conf";
     private static final long CONFIG_RECHECK_INTERVAL_MS = 1000;
 
-    // Config state. Defaults keep the module behaving like upstream (on).
-    private static volatile boolean sEnabled = true;
+    // Config state. FAIL-SAFE DEFAULT: the hook stays OFF until the user
+    // explicitly creates the config with enabled=1. A missing or unreadable
+    // config must never silently enable a system_server display hook.
+    private static volatile boolean sEnabled = false;
     private static volatile boolean sVerbose = true;
     private static volatile boolean sConfigUsable = true;
     private static volatile long sLastConfigCheck = 0;
@@ -48,6 +50,9 @@ public class MainHook implements IXposedHookLoadPackage {
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lp) {
         if ("android".equals(lp.packageName)) {
+            XposedBridge.log("[" + TAG + "] system_server, Android SDK "
+                    + android.os.Build.VERSION.SDK_INT
+                    + " (hook signature verified for 14-16; check logs on 17)");
             reloadConfig(true);
             hookDisplayProjection(lp);
         } else {
@@ -67,7 +72,11 @@ public class MainHook implements IXposedHookLoadPackage {
         try {
             File file = new File(CONFIG_PATH);
             if (!file.exists() || !file.canRead()) {
-                sEnabled = true;
+                sEnabled = false;
+                if (sVerbose) {
+                    XposedBridge.log("[" + TAG + "] config missing/unreadable, hook DISABLED"
+                            + " (create " + CONFIG_PATH + " with enabled=1 to activate)");
+                }
                 return;
             }
             long mtime = file.lastModified();
@@ -109,8 +118,8 @@ public class MainHook implements IXposedHookLoadPackage {
             // If SELinux or anything else blocks config reads permanently, stop
             // retrying and run with defaults so we never touch the hot path again.
             sConfigUsable = false;
-            sEnabled = true;
-            XposedBridge.log("[" + TAG + "] config unavailable, using defaults: " + t);
+            sEnabled = false;
+            XposedBridge.log("[" + TAG + "] config unavailable, hook DISABLED (fail-safe): " + t);
         }
     }
 
