@@ -107,7 +107,7 @@ public class MainActivity extends AppCompatActivity {
         if (ops == null) {
             return false;
         }
-        int mode = ops.checkOpNoThrow(AppOpsManager.OPSTR_PACKAGE_USAGE_STATS,
+        int mode = ops.checkOpNoThrow("android:get_usage_stats",
                 Process.myUid(), getPackageName());
         return mode == AppOpsManager.MODE_ALLOWED;
     }

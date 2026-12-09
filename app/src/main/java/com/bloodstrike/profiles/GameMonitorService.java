@@ -121,7 +121,7 @@ public class GameMonitorService extends Service {
             return false;
         }
         int mode = ops.checkOpNoThrow(
-                android.app.AppOpsManager.OPSTR_PACKAGE_USAGE_STATS,
+                android.app."android:get_usage_stats",
                 android.os.Process.myUid(), getPackageName());
         return mode == android.app.AppOpsManager.MODE_ALLOWED;
     }
